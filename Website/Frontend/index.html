@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyan">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover movies you'll love with CineMatch, your personal movie recommendation platform.">
+    <meta name="theme-color" content="#05060a">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300e5ff'/%3E%3Cstop offset='1' stop-color='%237c4dff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cpath d='M38 28l36 22-36 22z' fill='white'/%3E%3C/svg%3E">
+    <title>CineMatch | Movie Recommendation System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+    <!-- FX layers -->
+    <canvas id="fxCanvas" aria-hidden="true"></canvas>
+    <div class="aurora" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="scroll-progress" aria-hidden="true"><span id="scrollBar"></span></div>
+    <div class="cursor-ring" aria-hidden="true"></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+
+    <a class="skip-link" href="#trending">Skip to content</a>
+
+    <!-- Floating dock navigation -->
+    <header class="navbar">
+        <a class="logo" href="#home" aria-label="CineMatch home">
+            <span class="logo-mark" aria-hidden="true"></span>Cine<span>Match</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+            <a href="#home">Home</a>
+            <a href="#trending">Discover</a>
+            <a href="#recommendations">Lab</a>
+            <a href="#how">How it works</a>
+        </nav>
+
+        <div class="nav-actions">
+            <button class="theme-btn" id="themeButton" type="button" aria-label="Change accent color" title="Change accent color">
+                <span class="swatch"></span>
+            </button>
+            <button class="nav-search" id="navSearchButton" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <span>Search Movies</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- HERO -->
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <p class="hero-tag"><span class="dot"></span>AI MOVIE DISCOVERY ENGINE</p>
+                <h1>Find Your Next <span data-text="Favorite Movie.">Favorite Movie.</span></h1>
+                <p class="hero-description">Explore thousands of movies and discover recommendations based on your taste.</p>
+
+                <div class="search-container">
+                    <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input type="search" id="movieSearch" placeholder="Search movies by title..." autocomplete="off" aria-label="Search movies">
+                    <kbd class="kbd" aria-hidden="true">/</kbd>
+                    <button id="searchButton" type="button">Search</button>
+                </div>
+
+                <ul class="hero-stats" aria-label="Highlights">
+                    <li><strong>TF-IDF</strong><span>Smart matching</span></li>
+                    <li><strong>Genre</strong><span>Based picks</span></li>
+                    <li><strong>Live</strong><span>TMDB data</span></li>
+                </ul>
+                <p class="hero-note">Powered by intelligent movie recommendation algorithms.</p>
+            </div>
+
+            <!-- Poster showcase (filled automatically from the loaded movies) -->
+            <div class="showcase" id="showcase" aria-hidden="true">
+                <div class="ring ring-1"></div>
+                <div class="ring ring-2"></div>
+                <figure class="poster p1"><img alt=""><figcaption></figcaption></figure>
+                <figure class="poster p2"><img alt=""><figcaption></figcaption></figure>
+                <figure class="poster p3"><img alt=""><figcaption></figcaption></figure>
+                <span class="hud hud-a">MATCH 98%</span>
+                <span class="hud hud-b">TF-IDF // ONLINE</span>
+            </div>
+
+            <a class="scroll-hint" href="#trending" aria-label="Scroll to movies"><span></span></a>
+        </section>
+
+        <!-- Genre ticker -->
+        <div class="marquee" aria-hidden="true">
+            <ul class="marquee-track">
+                <li>Action</li><li>Sci-Fi</li><li>Thriller</li><li>Drama</li><li>Comedy</li><li>Horror</li><li>Romance</li><li>Animation</li><li>Mystery</li><li>Adventure</li>
+                <li>Action</li><li>Sci-Fi</li><li>Thriller</li><li>Drama</li><li>Comedy</li><li>Horror</li><li>Romance</li><li>Animation</li><li>Mystery</li><li>Adventure</li>
+            </ul>
+        </div>
+
+        <!-- SEARCH RESULTS (auto hidden until first search) -->
+        <section class="section reveal" id="searchResultsSection">
+            <div class="section-heading">
+                <div><p class="section-tag">00 // MOVIE EXPLORER</p><h2>Search Results</h2></div>
+            </div>
+            <div id="searchResults" class="movie-grid" aria-live="polite"></div>
+        </section>
+
+        <!-- DISCOVER -->
+        <section class="section reveal" id="trending">
+            <div class="section-heading">
+                <div><p class="section-tag">01 // EXPLORE</p><h2>Discover Movies</h2></div>
+                <span class="pill-live"><i></i>Popular right now</span>
+            </div>
+            <div id="movieContainer" class="movie-grid" aria-live="polite"></div>
+        </section>
+
+        <!-- RECOMMENDATION LAB (tabs) -->
+        <section class="section section-alt reveal" id="recommendations">
+            <div class="section-heading">
+                <div><p class="section-tag">02 // RECOMMENDATION LAB</p><h2>Pick Your Recommendation Mode</h2></div>
+            </div>
+
+            <div class="lab">
+                <div class="tabs" role="tablist" aria-label="Recommendation mode">
+                    <button class="tab is-active" type="button" role="tab" data-tab="genre" aria-selected="true">
+                        <b>Genre Recommendations</b><small>Movies from the same genres</small>
+                    </button>
+                    <button class="tab" type="button" role="tab" data-tab="similar" aria-selected="false">
+                        <b>Find Similar Movies</b><small>Smart content-based matching</small>
+                    </button>
+                    <span class="tab-glider" aria-hidden="true"></span>
+                </div>
+
+                <div class="tab-panel is-active" data-panel="genre" role="tabpanel">
+                    <div class="genre-search">
+                        <input type="search" id="genreInput" placeholder="Enter a movie title, e.g. Inception" autocomplete="off" aria-label="Movie title for genre recommendations">
+                        <button id="genreButton" type="button">Find Movies</button>
+                    </div>
+                    <div id="genreResults" class="movie-grid" aria-live="polite"></div>
+                </div>
+
+                <div class="tab-panel" data-panel="similar" id="similarSection" role="tabpanel">
+                    <div class="similar-search">
+                        <input type="search" id="similarMovieInput" placeholder="Enter a movie title..." autocomplete="off" aria-label="Movie title for similar movie recommendations">
+                        <button id="similarButton" type="button">Recommend</button>
+                    </div>
+                    <div id="similarResults" class="movie-grid" aria-live="polite"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOW IT WORKS (bento) -->
+        <section class="section reveal" id="how">
+            <div class="section-heading">
+                <div><p class="section-tag">03 // UNDER THE HOOD</p><h2>How CineMatch Works</h2></div>
+            </div>
+            <div class="bento">
+                <article class="bento-card b-wide">
+                    <span class="step">01</span>
+                    <h3>Search any movie</h3>
+                    <p>Type a title and CineMatch finds it instantly using live TMDB data, with posters, ratings and full details.</p>
+                    <div class="bars" aria-hidden="true"><i style="--h:40%"></i><i style="--h:72%"></i><i style="--h:55%"></i><i style="--h:90%"></i><i style="--h:66%"></i><i style="--h:82%"></i><i style="--h:48%"></i></div>
+                </article>
+                <article class="bento-card">
+                    <span class="step">02</span>
+                    <h3>Content matching</h3>
+                    <p>A TF-IDF model compares movie descriptions to find titles that truly feel alike.</p>
+                </article>
+                <article class="bento-card">
+                    <span class="step">03</span>
+                    <h3>Genre expansion</h3>
+                    <p>Popular movies from the same genres add variety to your list.</p>
+                </article>
+                <article class="bento-card b-wide b-accent">
+                    <span class="step">04</span>
+                    <h3>Click any poster</h3>
+                    <p>Open a quick details view with overview, release date and genres, without leaving the page.</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- MOVIE MODAL -->
+    <div id="movieModal" class="movie-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+        <div class="movie-modal-content">
+            <button id="closeMovieModal" class="close-modal" type="button" aria-label="Close movie details">&times;</button>
+            <div class="movie-details">
+                <img id="modalPoster" src="" alt="Movie poster">
+                <div class="movie-info">
+                    <h2 id="modalTitle">Movie Title</h2>
+                    <p><strong>Release Date:</strong> <span id="modalRelease"></span></p>
+                    <p><strong>Genres:</strong> <span id="modalGenres"></span></p>
+                    <p id="modalOverview"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="to-top" id="toTop" type="button" aria-label="Back to top">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a class="logo" href="#home"><span class="logo-mark" aria-hidden="true"></span>Cine<span>Match</span></a>
+                <p>Discover. Explore. Watch.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Explore</h4>
+                <a href="#trending">Discover Movies</a>
+                <a href="#recommendations">Recommendation Lab</a>
+                <a href="#how">How it works</a>
+            </div>
+            <div class="footer-col">
+                <h4>Built with</h4>
+                <span>FastAPI</span>
+                <span>TF-IDF model</span>
+                <span>TMDB API</span>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p class="copyright">&copy; 2026 CineMatch. All rights reserved.</p>
+            <p class="tmdb">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+        </div>
+    </footer>
+
+    <!-- Visual effects only (cursor, particles, tilt, tabs, themes). Does not touch app.js logic. -->
+    <script>
+    (function () {
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var fine = window.matchMedia('(pointer: fine)').matches;
+        var root = document.documentElement;
+        var mouse = { x: innerWidth / 2, y: innerHeight / 2, on: false };
+        var $ = function (s, c) { return (c || document).querySelector(s); };
+        var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+
+        /* ---- Theme (accent color) ---- */
+        var themes = ['cyan', 'ember', 'emerald', 'violet'];
+        var theme = 'cyan';
+        try { theme = localStorage.getItem('cm-theme') || 'cyan'; } catch (e) {}
+        if (themes.indexOf(theme) < 0) theme = 'cyan';
+        var pc = [0, 229, 255], pc2 = [124, 77, 255];
+        function applyTheme(t) {
+            root.setAttribute('data-theme', t);
+            var cs = getComputedStyle(root);
+            pc = cs.getPropertyValue('--a1-rgb').split(',').map(Number);
+            pc2 = cs.getPropertyValue('--a2-rgb').split(',').map(Number);
+            try { localStorage.setItem('cm-theme', t); } catch (e) {}
+        }
+        applyTheme(theme);
+        $('#themeButton').addEventListener('click', function () {
+            theme = themes[(themes.indexOf(theme) + 1) % themes.length];
+            applyTheme(theme);
+        });
+
+        /* ---- Cursor ---- */
+        var dot = $('.cursor-dot'), ring = $('.cursor-ring');
+        var rx = mouse.x, ry = mouse.y;
+        if (fine && !reduce) {
+            document.body.classList.add('has-cursor');
+            (function loop() {
+                rx += (mouse.x - rx) * 0.17; ry += (mouse.y - ry) * 0.17;
+                dot.style.transform = 'translate3d(' + mouse.x + 'px,' + mouse.y + 'px,0)';
+                ring.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0)';
+                requestAnimationFrame(loop);
+            })();
+            var hoverSel = 'a,button,input,.movie-card,.close-modal,.tab';
+            document.addEventListener('mouseover', function (e) {
+                document.body.classList.toggle('cursor-hover', !!e.target.closest(hoverSel));
+            });
+            document.addEventListener('mousedown', function () { document.body.classList.add('cursor-down'); });
+            document.addEventListener('mouseup', function () { document.body.classList.remove('cursor-down'); });
+            document.addEventListener('mouseleave', function () { document.body.classList.add('cursor-hidden'); });
+            document.addEventListener('mouseenter', function () { document.body.classList.remove('cursor-hidden'); });
+        }
+
+        var magSel = '.nav-search,.search-container button,.genre-search button,.similar-search button,.theme-btn,.to-top';
+        var hero = $('.hero');
+        document.addEventListener('mousemove', function (e) {
+            mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true;
+            root.style.setProperty('--cx', e.clientX + 'px');
+            root.style.setProperty('--cy', e.clientY + 'px');
+            if (!(fine && !reduce)) return;
+
+            var card = e.target.closest && e.target.closest('.movie-card');
+            if (card) {
+                var r = card.getBoundingClientRect();
+                var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+                card.style.setProperty('--mx', (px * 100) + '%');
+                card.style.setProperty('--my', (py * 100) + '%');
+                card.style.setProperty('--ry', ((px - 0.5) * 14) + 'deg');
+                card.style.setProperty('--rx', ((0.5 - py) * 14) + 'deg');
+            }
+            var btn = e.target.closest && e.target.closest(magSel);
+            if (btn) {
+                var b = btn.getBoundingClientRect();
+                btn.style.transform = 'translate(' + ((e.clientX - (b.left + b.width / 2)) * 0.22) + 'px,' + ((e.clientY - (b.top + b.height / 2)) * 0.32) + 'px)';
+            }
+            if (hero && e.clientY < hero.getBoundingClientRect().bottom) {
+                root.style.setProperty('--px', ((e.clientX / innerWidth) - 0.5).toFixed(3));
+                root.style.setProperty('--py', ((e.clientY / innerHeight) - 0.5).toFixed(3));
+            }
+        }, { passive: true });
+
+        document.addEventListener('mouseout', function (e) {
+            var card = e.target.closest && e.target.closest('.movie-card');
+            if (card && !card.contains(e.relatedTarget)) { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); }
+            var btn = e.target.closest && e.target.closest(magSel);
+            if (btn && !btn.contains(e.relatedTarget)) btn.style.transform = '';
+        });
+
+        /* ---- Scroll: progress bar, navbar, back-to-top, active nav link ---- */
+        var bar = $('#scrollBar'), nav = $('.navbar'), toTop = $('#toTop');
+        var links = $$('.nav-links a');
+        var targets = links.map(function (a) { return $(a.getAttribute('href')); });
+        function onScroll() {
+            var h = document.documentElement.scrollHeight - innerHeight;
+            bar.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')';
+            nav.classList.toggle('scrolled', scrollY > 20);
+            toTop.classList.toggle('show', scrollY > 700);
+            var cur = 0;
+            targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < innerHeight * 0.4) cur = i; });
+            links.forEach(function (a, i) { a.classList.toggle('active', i === cur); });
+        }
+        addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+        toTop.addEventListener('click', function () { scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+
+        /* ---- Keyboard: "/" focuses search ---- */
+        document.addEventListener('keydown', function (e) {
+            var tag = (document.activeElement && document.activeElement.tagName) || '';
+            if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+                e.preventDefault();
+                $('#movieSearch').focus();
+                $('#home').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        /* ---- Tabs ---- */
+        var tabs = $$('.tab'), panels = $$('.tab-panel'), glider = $('.tab-glider');
+        function moveGlider(t) {
+            glider.style.width = t.offsetWidth + 'px';
+            glider.style.transform = 'translateX(' + t.offsetLeft + 'px)';
+        }
+        function selectTab(name) {
+            tabs.forEach(function (t) {
+                var on = t.getAttribute('data-tab') === name;
+                t.classList.toggle('is-active', on);
+                t.setAttribute('aria-selected', on ? 'true' : 'false');
+                if (on) moveGlider(t);
+            });
+            panels.forEach(function (p) { p.classList.toggle('is-active', p.getAttribute('data-panel') === name); });
+        }
+        tabs.forEach(function (t) { t.addEventListener('click', function () { selectTab(t.getAttribute('data-tab')); }); });
+        addEventListener('resize', function () { var a = $('.tab.is-active'); if (a) moveGlider(a); });
+        setTimeout(function () { var a = $('.tab.is-active'); if (a) moveGlider(a); }, 60);
+
+        /* ---- Reveal on scroll ---- */
+        var items = $$('.reveal');
+        if ('IntersectionObserver' in window && !reduce) {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+            }, { threshold: 0.06 });
+            items.forEach(function (el) { io.observe(el); });
+        } else { items.forEach(function (el) { el.classList.add('in'); }); }
+
+        /* ---- Hero poster showcase: fill from the movies app.js loads ---- */
+        var grid = $('#movieContainer'), posters = $$('.poster');
+        function fillShowcase() {
+            var cards = $$('.movie-card', grid).slice(0, 3);
+            if (!cards.length) return;
+            cards.forEach(function (c, i) {
+                var img = $('img', c), title = $('h3', c);
+                var p = posters[i]; if (!p) return;
+                var pi = $('img', p);
+                if (img && img.src && pi.src !== img.src) pi.src = img.src;
+                $('figcaption', p).textContent = title ? title.textContent : '';
+                p.classList.add('ready');
+            });
+        }
+        if (grid && 'MutationObserver' in window) new MutationObserver(fillShowcase).observe(grid, { childList: true });
+        fillShowcase();
+
+        /* ---- Particle network canvas ---- */
+        var cv = $('#fxCanvas');
+        if (!cv.getContext || reduce) return;
+        var ctx = cv.getContext('2d');
+        var W, H, dpr, pts = [];
+        function resize() {
+            dpr = Math.min(devicePixelRatio || 1, 2);
+            W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
+            cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+            var n = Math.min(90, Math.floor(innerWidth * innerHeight / 17000));
+            pts = [];
+            for (var i = 0; i < n; i++) pts.push({
+                x: Math.random() * W, y: Math.random() * H,
+                vx: (Math.random() - 0.5) * 0.35 * dpr, vy: (Math.random() - 0.5) * 0.35 * dpr,
+                r: (Math.random() * 1.4 + 0.6) * dpr
+            });
+        }
+        resize(); addEventListener('resize', resize);
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+            var link = 140 * dpr, mx = mouse.x * dpr, my = mouse.y * dpr;
+            for (var i = 0; i < pts.length; i++) {
+                var p = pts[i];
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > W) p.vx *= -1;
+                if (p.y < 0 || p.y > H) p.vy *= -1;
+                var dx = p.x - mx, dy = p.y - my, d = Math.sqrt(dx * dx + dy * dy) || 1;
+                if (mouse.on && d < 160 * dpr) { p.x += dx / d * 1.2; p.y += dy / d * 1.2; }
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283);
+                ctx.fillStyle = 'rgba(' + pc.join(',') + ',.7)'; ctx.fill();
+                for (var j = i + 1; j < pts.length; j++) {
+                    var q = pts[j], ax = p.x - q.x, ay = p.y - q.y, dist = Math.sqrt(ax * ax + ay * ay);
+                    if (dist < link) {
+                        ctx.strokeStyle = 'rgba(' + pc2.join(',') + ',' + (0.28 * (1 - dist / link)) + ')';
+                        ctx.lineWidth = dpr * 0.7;
+                        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+                    }
+                }
+                if (mouse.on && d < 190 * dpr) {
+                    ctx.strokeStyle = 'rgba(' + pc.join(',') + ',' + (0.5 * (1 - d / (190 * dpr))) + ')';
+                    ctx.lineWidth = dpr;
+                    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mx, my); ctx.stroke();
+                }
+            }
+            requestAnimationFrame(draw);
+        }
+        draw();
+    })();
+    </script>
+</body>
+</html>

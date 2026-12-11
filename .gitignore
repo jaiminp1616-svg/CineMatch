@@ -1,0 +1,33 @@
+# Secrets
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+
+# Large datasets & pickled models
+*.csv
+*.pkl
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment files
+.env.*
+!.env.example
+
+# Include required recommendation models
+!Website/Backend/models/*.pkl
